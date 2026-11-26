@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>A Surprise for Jensen 🎁</title>
+
 <style>
 * { box-sizing: border-box; }
 
@@ -27,7 +28,7 @@ body {
 }
 
 .card {
-  background: rgba(255,255,255,.88);
+  background: rgba(255,255,255,.90);
   border-radius: 28px;
   padding: 35px 24px;
   max-width: 430px;
@@ -40,7 +41,6 @@ body {
 h1 {
   color: #d77ba5;
   font-size: 29px;
-  margin-bottom: 12px;
 }
 
 p {
@@ -57,7 +57,7 @@ p {
 }
 
 @keyframes bounce {
-  0%,100% { transform: translateY(0) rotate(0); }
+  0%,100% { transform: translateY(0); }
   50% { transform: translateY(-12px) rotate(5deg); }
 }
 
@@ -66,11 +66,12 @@ button {
   background: #e99abc;
   color: white;
   border-radius: 30px;
-  padding: 14px 28px;
-  font-size: 16px;
+  padding: 14px 25px;
+  font-size: 15px;
   font-weight: bold;
   cursor: pointer;
   box-shadow: 0 5px 12px rgba(215,123,165,.25);
+  margin: 5px;
 }
 
 button:hover { background: #d77ba5; }
@@ -90,18 +91,26 @@ button:hover { background: #d77ba5; }
   margin-top: 22px;
 }
 
-.voucher h2 {
-  color: #ce79a0;
-}
+.voucher h2 { color: #ce79a0; }
 
-.voucher strong {
-  color: #b96c96;
-}
+.voucher strong { color: #b96c96; }
 
 .footer {
   font-size: 12px;
   margin-top: 25px;
   color: #b28aa5;
+}
+
+.music-control {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 10;
+  background: rgba(255,255,255,.9);
+  color: #c8759d;
+  border: 1px solid #f4c5d9;
+  font-size: 13px;
+  padding: 11px 15px;
 }
 
 .heart {
@@ -119,47 +128,48 @@ button:hover { background: #d77ba5; }
     opacity: 0;
   }
 }
-
-.confetti {
-  position: fixed;
-  top: -15px;
-  font-size: 22px;
-  animation: fall 3s linear forwards;
-  pointer-events: none;
-  z-index: 5;
-}
-
-@keyframes fall {
-  to {
-    transform: translateY(110vh) rotate(720deg);
-    opacity: 0;
-  }
-}
 </style>
 </head>
 
 <body>
 
+<button class="music-control" id="musicButton"
+onclick="toggleMusic()">🎵 Music: OFF</button>
+
 <div class="container">
+
+  <!-- WELCOME SCREEN -->
   <div class="card" id="welcome">
+
     <div style="font-size:35px;">💗 🌸 💗</div>
+
     <h1>Hey, Jensen!</h1>
+
     <p>
       Someone has prepared something special for you.
-      <br>
-      But there's just one little thing...
       <br><br>
+      But there's just one little thing...
+      <br>
       You have to open your surprise! 🎁
     </p>
 
     <div class="gift" onclick="openGift()">🎁</div>
 
-    <p style="font-size:14px;">Tap the gift box to reveal your surprise!</p>
-    <button onclick="openGift()">OPEN YOUR GIFT 💝</button>
+    <p style="font-size:14px;">
+      Tap the gift box to reveal your surprise!
+    </p>
+
+    <button onclick="openGift()">
+      OPEN YOUR GIFT 💝
+    </button>
+
   </div>
 
+  <!-- BIRTHDAY SURPRISE -->
   <div class="card hidden" id="surprise">
+
     <div style="font-size:35px;">🎉 💕 🎉</div>
+
     <h1>Happy Birthday, Jensen!</h1>
 
     <div class="cake">🎂</div>
@@ -178,18 +188,26 @@ button:hover { background: #d77ba5; }
     </p>
 
     <div class="voucher">
+
       <div style="font-size:35px;">🎀</div>
+
       <h2>SECRET GIFT UNLOCKED!</h2>
+
       <p><strong>ONE SPECIAL BIRTHDAY SURPRISE</strong></p>
+
       <p>
         This voucher entitles you to:
         <br>
         One free birthday treat! 🥳
       </p>
+
       <p style="font-size:13px;">
-        No expiration. Redeemable with the person who sent you this surprise.
+        No expiration. Redeemable with the person
+        who sent you this surprise.
       </p>
+
       <div style="font-size:25px;">💌</div>
+
     </div>
 
     <p style="margin-top:25px;">
@@ -201,40 +219,164 @@ button:hover { background: #d77ba5; }
     <div class="footer">
       Made with love, just for you. 🌷
     </div>
+
   </div>
 </div>
 
 <script>
-function openGift() {
-  document.getElementById("welcome").classList.add("hidden");
-  document.getElementById("surprise").classList.remove("hidden");
 
-  for (let i = 0; i < 45; i++) {
-    setTimeout(createConfetti, i * 35);
+// HAPPY BIRTHDAY INSTRUMENTAL
+// Synthesized using the traditional melody.
+
+let audioContext = null;
+let musicPlaying = false;
+let musicTimer = null;
+let nextNoteTime = 0;
+let noteIndex = 0;
+
+const melody = [
+  ["G4",1],["G4",1],["A4",2],["G4",2],["C5",2],["B4",3],
+  ["G4",1],["G4",1],["A4",2],["G4",2],["D5",2],["C5",3],
+  ["G4",1],["G4",1],["G5",2],["E5",2],["C5",2],["B4",2],["A4",3],
+  ["F5",1],["F5",1],["E5",2],["C5",2],["D5",2],["C5",3]
+];
+
+const frequencies = {
+  G4:392,
+  A4:440,
+  B4:493.88,
+  C5:523.25,
+  D5:587.33,
+  E5:659.25,
+  F5:698.46,
+  G5:783.99
+};
+
+function playNote(name, duration, start) {
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.value = frequencies[name];
+
+  gain.gain.setValueAtTime(0.0001,start);
+  gain.gain.linearRampToValueAtTime(0.10,start + 0.05);
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,start + duration - 0.05
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start(start);
+  oscillator.stop(start + duration);
+}
+
+function scheduleMusic() {
+
+  if (!musicPlaying) return;
+
+  const beat = 0.43;
+
+  while (nextNoteTime < audioContext.currentTime + 1) {
+
+    const [note, beats] = melody[noteIndex];
+    const duration = beats * beat;
+
+    playNote(note,duration,nextNoteTime);
+
+    nextNoteTime += duration + 0.04;
+
+    noteIndex++;
+
+    if (noteIndex >= melody.length) {
+      noteIndex = 0;
+    }
+  }
+}
+
+async function startMusic() {
+
+  if (!audioContext) {
+    audioContext = new (
+      window.AudioContext || window.webkitAudioContext
+    )();
   }
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  await audioContext.resume();
+
+  if (musicPlaying) return;
+
+  musicPlaying = true;
+  nextNoteTime = audioContext.currentTime + 0.1;
+
+  scheduleMusic();
+
+  musicTimer = setInterval(scheduleMusic,200);
+
+  document.getElementById("musicButton").textContent =
+    "🎵 Music: ON";
 }
 
-function createConfetti() {
-  const item = document.createElement("div");
-  item.className = "confetti";
-  item.textContent = ["💗","🌸","✨","🎀","💕","⭐"][Math.floor(Math.random()*6)];
-  item.style.left = Math.random() * 100 + "vw";
-  document.body.appendChild(item);
-  setTimeout(() => item.remove(), 3500);
+function stopMusic() {
+
+  musicPlaying = false;
+
+  clearInterval(musicTimer);
+
+  if (audioContext) {
+    audioContext.suspend();
+  }
+
+  document.getElementById("musicButton").textContent =
+    "🎵 Music: OFF";
 }
 
+async function toggleMusic() {
+
+  if (musicPlaying) {
+    stopMusic();
+  } else {
+    await startMusic();
+  }
+}
+
+// OPEN GIFT
+async function openGift() {
+
+  document.getElementById("welcome").classList.add("hidden");
+
+  document.getElementById("surprise").classList.remove("hidden");
+
+  await startMusic();
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+}
+
+// FLOATING BACKGROUND HEARTS
 function createHeart() {
+
   const heart = document.createElement("div");
+
   heart.className = "heart";
-  heart.textContent = ["💗","💕","🌸","✨"][Math.floor(Math.random()*4)];
-  heart.style.left = Math.random() * 100 + "vw";
+
+  heart.textContent = [
+    "💗","💕","🌸","✨"
+  ][Math.floor(Math.random()*4)];
+
+  heart.style.left = Math.random()*100 + "vw";
+
   document.body.appendChild(heart);
-  setTimeout(() => heart.remove(), 6000);
+
+  setTimeout(() => heart.remove(),6000);
 }
 
-setInterval(createHeart, 900);
+setInterval(createHeart,900);
+
 </script>
 
 </body>
