@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Surprise for Jensen 🎁</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Trebuchet MS', sans-serif;
+  background: linear-gradient(135deg, #ffe4ec, #fce7f3, #e9e5ff);
+  color: #76536c;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.card {
+  background: rgba(255,255,255,.88);
+  border-radius: 28px;
+  padding: 35px 24px;
+  max-width: 430px;
+  width: 100%;
+  box-shadow: 0 12px 40px rgba(180,120,160,.18);
+  position: relative;
+  z-index: 2;
+}
+
+h1 {
+  color: #d77ba5;
+  font-size: 29px;
+  margin-bottom: 12px;
+}
+
+p {
+  line-height: 1.7;
+  font-size: 16px;
+}
+
+.gift {
+  font-size: 110px;
+  cursor: pointer;
+  display: inline-block;
+  animation: bounce 1.5s infinite;
+  margin: 15px 0;
+}
+
+@keyframes bounce {
+  0%,100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-12px) rotate(5deg); }
+}
+
+button {
+  border: none;
+  background: #e99abc;
+  color: white;
+  border-radius: 30px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(215,123,165,.25);
+}
+
+button:hover { background: #d77ba5; }
+
+.hidden { display: none; }
+
+.cake {
+  font-size: 75px;
+  margin: 15px 0;
+}
+
+.voucher {
+  background: linear-gradient(135deg,#fff0f5,#f5edff);
+  border: 2px dashed #e6a0bd;
+  border-radius: 20px;
+  padding: 22px 15px;
+  margin-top: 22px;
+}
+
+.voucher h2 {
+  color: #ce79a0;
+}
+
+.voucher strong {
+  color: #b96c96;
+}
+
+.footer {
+  font-size: 12px;
+  margin-top: 25px;
+  color: #b28aa5;
+}
+
+.heart {
+  position: fixed;
+  bottom: -30px;
+  font-size: 20px;
+  animation: floatUp 6s linear forwards;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes floatUp {
+  to {
+    transform: translateY(-110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.confetti {
+  position: fixed;
+  top: -15px;
+  font-size: 22px;
+  animation: fall 3s linear forwards;
+  pointer-events: none;
+  z-index: 5;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="card" id="welcome">
+    <div style="font-size:35px;">💗 🌸 💗</div>
+    <h1>Hey, Jensen!</h1>
+    <p>
+      Someone has prepared something special for you.
+      <br>
+      But there's just one little thing...
+      <br><br>
+      You have to open your surprise! 🎁
+    </p>
+
+    <div class="gift" onclick="openGift()">🎁</div>
+
+    <p style="font-size:14px;">Tap the gift box to reveal your surprise!</p>
+    <button onclick="openGift()">OPEN YOUR GIFT 💝</button>
+  </div>
+
+  <div class="card hidden" id="surprise">
+    <div style="font-size:35px;">🎉 💕 🎉</div>
+    <h1>Happy Birthday, Jensen!</h1>
+
+    <div class="cake">🎂</div>
+
+    <p>
+      Today is all about you!
+      <br><br>
+      May your special day be filled with happiness,
+      laughter, unexpected blessings, and beautiful memories.
+      <br><br>
+      May all the things your heart quietly wishes for
+      find their way to you.
+      <br><br>
+      You deserve all the good things life has to offer.
+      Keep smiling and enjoy your special day!
+    </p>
+
+    <div class="voucher">
+      <div style="font-size:35px;">🎀</div>
+      <h2>SECRET GIFT UNLOCKED!</h2>
+      <p><strong>ONE SPECIAL BIRTHDAY SURPRISE</strong></p>
+      <p>
+        This voucher entitles you to:
+        <br>
+        One free birthday treat! 🥳
+      </p>
+      <p style="font-size:13px;">
+        No expiration. Redeemable with the person who sent you this surprise.
+      </p>
+      <div style="font-size:25px;">💌</div>
+    </div>
+
+    <p style="margin-top:25px;">
+      Once again, HAPPY BIRTHDAY, JENSEN!
+      <br>
+      Wishing you nothing but the best! 💗
+    </p>
+
+    <div class="footer">
+      Made with love, just for you. 🌷
+    </div>
+  </div>
+</div>
+
+<script>
+function openGift() {
+  document.getElementById("welcome").classList.add("hidden");
+  document.getElementById("surprise").classList.remove("hidden");
+
+  for (let i = 0; i < 45; i++) {
+    setTimeout(createConfetti, i * 35);
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function createConfetti() {
+  const item = document.createElement("div");
+  item.className = "confetti";
+  item.textContent = ["💗","🌸","✨","🎀","💕","⭐"][Math.floor(Math.random()*6)];
+  item.style.left = Math.random() * 100 + "vw";
+  document.body.appendChild(item);
+  setTimeout(() => item.remove(), 3500);
+}
+
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.textContent = ["💗","💕","🌸","✨"][Math.floor(Math.random()*4)];
+  heart.style.left = Math.random() * 100 + "vw";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 6000);
+}
+
+setInterval(createHeart, 900);
+</script>
+
+</body>
+</html>
